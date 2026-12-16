@@ -137,4 +137,8 @@ extension SeerrError: LocalizedError {
             L10n.seerrUnexpectedReply
         }
     }
+
+    var recoverySuggestion: String? {
+        self == .approvalFailed ? L10n.seerrApprovalFailedSuggestion : nil
+    }
 }

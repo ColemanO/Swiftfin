@@ -1722,8 +1722,10 @@ internal enum L10n {
   internal static let seek = L10n.tr("Localizable", "seek", fallback: "Seek")
   /// See more
   internal static let seeMore = L10n.tr("Localizable", "seeMore", fallback: "See more")
-  /// Jellyfin didn't approve the sign-in. Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.
-  internal static let seerrApprovalFailed = L10n.tr("Localizable", "seerrApprovalFailed", fallback: "Jellyfin didn\'t approve the sign-in. Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.")
+  /// Jellyfin didn't approve the sign-in.
+  internal static let seerrApprovalFailed = L10n.tr("Localizable", "seerrApprovalFailed", fallback: "Jellyfin didn\'t approve the sign-in.")
+  /// Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.
+  internal static let seerrApprovalFailedSuggestion = L10n.tr("Localizable", "seerrApprovalFailedSuggestion", fallback: "Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.")
   /// Enter the address of your Seerr server to browse and request movies and shows. Quick Connect must be enabled in Jellyfin.
   internal static let seerrConnectDescription = L10n.tr("Localizable", "seerrConnectDescription", fallback: "Enter the address of your Seerr server to browse and request movies and shows. Quick Connect must be enabled in Jellyfin.")
   /// %1$@ will be signed in to Jellyfin as %2$@. Only continue if this is your Seerr server.

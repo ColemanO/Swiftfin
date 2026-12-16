@@ -49,7 +49,7 @@ struct LibraryScreen: View {
                     .background(.gray.opacity(0.25), in: Circle())
             }
         }
-        .buttonStyle(LibrarySidebarButtonStyle(isSelected: selection == entry))
+        .buttonStyle(SidebarColumnButtonStyle(isSelected: selection == entry))
         .focused($focusedEntry, equals: entry)
     }
 
@@ -124,43 +124,6 @@ struct LibraryScreen: View {
         }
         .task {
             await viewModel.load()
-        }
-    }
-}
-
-private struct LibrarySidebarButtonStyle: ButtonStyle {
-
-    let isSelected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        RowBody(configuration: configuration, isSelected: isSelected)
-    }
-
-    private struct RowBody: View {
-
-        @Environment(\.isFocused)
-        private var isFocused
-
-        let configuration: ButtonStyleConfiguration
-        let isSelected: Bool
-
-        private var background: Color {
-            if isFocused {
-                .white
-            } else if isSelected {
-                .white.opacity(0.15)
-            } else {
-                .clear
-            }
-        }
-
-        var body: some View {
-            configuration.label
-                .font(.callout)
-                .foregroundStyle(isFocused ? Color.black : Color.primary)
-                .padding(.horizontal, 20)
-                .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
-                .background(background, in: RoundedRectangle(cornerRadius: 16))
         }
     }
 }

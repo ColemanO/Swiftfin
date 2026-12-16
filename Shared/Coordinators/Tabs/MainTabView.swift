@@ -44,6 +44,7 @@ struct MainTabView: View {
             TabItem.search
             TabItem.contentGroup(provider: home)
             TabItem.tvLibrary
+            TabItem.requests
             TabItem.settings
         }
         // Search is listed first, but the app still opens on Home.
