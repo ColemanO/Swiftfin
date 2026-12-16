@@ -38,25 +38,18 @@ struct MainTabView: View {
             TabItem.media
         }
         #else
-        TabCoordinator {
-            TabItem.contentGroup(provider: DefaultContentGroupProvider())
+        let home = DefaultContentGroupProvider()
 
-            TabItem.library(
-                title: L10n.tvShowsCapitalized,
-                systemName: "tv",
-                filters: .init(itemTypes: [.series])
-            )
-
-            TabItem.library(
-                title: L10n.movies,
-                systemName: "film",
-                filters: .init(itemTypes: [.movie])
-            )
-
+        let coordinator = TabCoordinator {
             TabItem.search
-            TabItem.media
+            TabItem.contentGroup(provider: home)
+            TabItem.tvLibrary
             TabItem.settings
         }
+        // Search is listed first, but the app still opens on Home.
+        coordinator.selectedTabID = home.id
+
+        return coordinator
         #endif
     }
 
