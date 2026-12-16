@@ -330,4 +330,99 @@ do {
     expect(error, .unexpectedReply, "not Seerr")
 }
 
+// MARK: paging
+
+func results(_ page: Int, of total: Int, ids: [Int]) -> SeerrResultPage {
+    let list = ids.map { #"{"id":\#($0),"mediaType":"movie","title":"T\#($0)"}"# }.joined(separator: ",")
+
+    return decode(SeerrResultPage.self, #"{"page":\#(page),"totalPages":\#(total),"results":[\#(list)]}"#)
+}
+
+var pager = SeerrPager()
+pager.append(results(1, of: 2, ids: [1, 2]), for: 1)
+expect(pager.nextPage, 2, "more to come")
+pager.append(results(1, of: 2, ids: [9]), for: 1)
+expect(pager.titles.map(\.tmdbID), [1, 2], "a late copy of a page is ignored")
+pager.append(results(2, of: 2, ids: [2, 3]), for: 2)
+expect(pager.titles.map(\.tmdbID), [1, 2, 3], "repeats are dropped")
+expect(pager.nextPage, nil, "stops after the last page")
+
+var long = SeerrPager()
+var number = 1
+
+while let next = long.nextPage {
+    long.append(results(next, of: 100, ids: Array(number ..< number + 30)), for: next)
+    number += 30
+}
+
+expect(long.titles.count, SeerrPager.limit, "capped")
+
+var updated = pager.titles[0]
+updated.mediaInfo = media(2)
+pager.update(updated)
+expect(pager.titles[0].state, .pending, "a requested title is updated in place")
+
+// MARK: my requests
+
+func record(_ id: Int, tmdb: Int, type: String = "tv") -> String {
+    #"{"id":\#(id),"status":1,"is4k":false,"seasons":[],"media":{"tmdbId":\#(tmdb),"mediaType":"\#(type)","status":2}}"#
+}
+
+actor Lookups {
+    private(set) var asked: [Int] = []
+    private(set) var most = 0
+    private var running = 0
+
+    func start(_ id: Int) {
+        asked.append(id)
+        running += 1
+        most = max(most, running)
+    }
+
+    func finish() {
+        running -= 1
+    }
+}
+
+do {
+    let lookups = Lookups()
+    let records = ([record(1, tmdb: 50), record(2, tmdb: 50)] + (3 ... 14).map { record($0, tmdb: $0) })
+        .joined(separator: ",")
+    let reply = decode(SeerrRequestPage.self, #"{"pageInfo":{"results":14},"results":[\#(records)]}"#)
+
+    let list = SeerrRequestList(
+        page: { _, _ in reply },
+        details: { type, id in
+            await lookups.start(id)
+            try await Task.sleep(for: .milliseconds(10))
+            await lookups.finish()
+
+            if id == 5 {
+                throw SeerrError.unexpectedReply
+            }
+
+            return SeerrTitle(
+                mediaType: type,
+                tmdbID: id,
+                name: "T\(id)",
+                year: nil,
+                overview: nil,
+                posterPath: nil,
+                mediaInfo: nil,
+                seasons: []
+            )
+        }
+    )
+
+    let loaded = try await list.load(skip: 0, take: 20)
+
+    expect(loaded.total, 14, "total")
+    expect(loaded.rows.map(\.id), Array(1 ... 14), "order is kept")
+    expect(loaded.rows[1].title?.name, "T50", "both requests are named")
+    expect(loaded.rows.first { $0.record.media.tmdbId == 5 }?.title, nil, "a failed lookup stays unnamed")
+    expect(loaded.rows.last?.title?.name, "T14", "the others are kept")
+    await expect(lookups.asked.filter { $0 == 50 }.count, 1, "one lookup per title")
+    await expect(lookups.most, 4, "four at a time")
+}
+
 print("ok")
