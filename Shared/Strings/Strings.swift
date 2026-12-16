@@ -136,6 +136,8 @@ internal enum L10n {
   internal static let appIcon = L10n.tr("Localizable", "appIcon", fallback: "App icon")
   /// Application name
   internal static let applicationName = L10n.tr("Localizable", "applicationName", fallback: "Application name")
+  /// Approved
+  internal static let approved = L10n.tr("Localizable", "approved", fallback: "Approved")
   /// Arranger
   internal static let arranger = L10n.tr("Localizable", "arranger", fallback: "Arranger")
   /// Art
@@ -520,6 +522,8 @@ internal enum L10n {
   internal static let dayOfWeek = L10n.tr("Localizable", "dayOfWeek", fallback: "Day of week")
   /// Days
   internal static let days = L10n.tr("Localizable", "days", fallback: "Days")
+  /// Declined
+  internal static let declined = L10n.tr("Localizable", "declined", fallback: "Declined")
   /// Decrease
   internal static let decrease = L10n.tr("Localizable", "decrease", fallback: "Decrease")
   /// Decrement
@@ -740,6 +744,8 @@ internal enum L10n {
   internal static let external = L10n.tr("Localizable", "external", fallback: "External")
   /// External URL
   internal static let externalURL = L10n.tr("Localizable", "externalURL", fallback: "External URL")
+  /// Failed
+  internal static let failed = L10n.tr("Localizable", "failed", fallback: "Failed")
   /// Failed to delete item at index %1$@: %2$@
   internal static func failedDeletionAtIndexError(_ p1: Any, _ p2: Any) -> String {
     return L10n.tr("Localizable", "failedDeletionAtIndexError", String(describing: p1), String(describing: p2), fallback: "Failed to delete item at index %1$@: %2$@")
@@ -1148,6 +1154,8 @@ internal enum L10n {
   internal static let musicVideos = L10n.tr("Localizable", "musicVideos", fallback: "Music videos")
   /// MVC
   internal static let mvc = L10n.tr("Localizable", "mvc", fallback: "MVC")
+  /// My requests
+  internal static let myRequests = L10n.tr("Localizable", "myRequests", fallback: "My requests")
   /// Name
   internal static let name = L10n.tr("Localizable", "name", fallback: "Name")
   /// A name is required
@@ -1208,6 +1216,8 @@ internal enum L10n {
   internal static let noResults = L10n.tr("Localizable", "noResults", fallback: "No results")
   /// No runtime limit
   internal static let noRuntimeLimit = L10n.tr("Localizable", "noRuntimeLimit", fallback: "No runtime limit")
+  /// Not requested
+  internal static let notRequested = L10n.tr("Localizable", "notRequested", fallback: "Not requested")
   /// Not supported
   internal static let notSupported = L10n.tr("Localizable", "notSupported", fallback: "Not supported")
   /// Off
@@ -1232,6 +1242,8 @@ internal enum L10n {
   internal static let opacity = L10n.tr("Localizable", "opacity", fallback: "Opacity")
   /// Open in Safari
   internal static let openInSafari = L10n.tr("Localizable", "openInSafari", fallback: "Open in Safari")
+  /// Open in Swiftfin
+  internal static let openInSwiftfin = L10n.tr("Localizable", "openInSwiftfin", fallback: "Open in Swiftfin")
   /// Open library
   internal static let openLibrary = L10n.tr("Localizable", "openLibrary", fallback: "Open library")
   /// Options
@@ -1268,6 +1280,8 @@ internal enum L10n {
   internal static let parentalRatings = L10n.tr("Localizable", "parentalRatings", fallback: "Parental ratings")
   /// Parent index
   internal static let parentIndexNumber = L10n.tr("Localizable", "parentIndexNumber", fallback: "Parent index")
+  /// Partly available
+  internal static let partlyAvailable = L10n.tr("Localizable", "partlyAvailable", fallback: "Partly available")
   /// Password
   internal static let password = L10n.tr("Localizable", "password", fallback: "Password")
   /// User password has been changed.
@@ -1442,6 +1456,8 @@ internal enum L10n {
   internal static let primaryImageDescription = L10n.tr("Localizable", "primaryImageDescription", fallback: "The main cover image or poster for this item. This is the most prominent image shown across the app, including in libraries, search results, and detail pages.")
   /// Primary subtitles
   internal static let primarySubtitles = L10n.tr("Localizable", "primarySubtitles", fallback: "Primary subtitles")
+  /// Processing
+  internal static let processing = L10n.tr("Localizable", "processing", fallback: "Processing")
   /// Producer
   internal static let producer = L10n.tr("Localizable", "producer", fallback: "Producer")
   /// Production
@@ -1582,6 +1598,10 @@ internal enum L10n {
   internal static let repositoryNameAlreadyExists = L10n.tr("Localizable", "repositoryNameAlreadyExists", fallback: "A repository with this name already exists")
   /// A repository with this URL already exists
   internal static let repositoryURLAlreadyExists = L10n.tr("Localizable", "repositoryURLAlreadyExists", fallback: "A repository with this URL already exists")
+  /// Request
+  internal static let request = L10n.tr("Localizable", "request", fallback: "Request")
+  /// Requests
+  internal static let requests = L10n.tr("Localizable", "requests", fallback: "Requests")
   /// Required
   internal static let `required` = L10n.tr("Localizable", "required", fallback: "Required")
   /// Require device authentication when signing in to the user.
@@ -1702,6 +1722,30 @@ internal enum L10n {
   internal static let seek = L10n.tr("Localizable", "seek", fallback: "Seek")
   /// See more
   internal static let seeMore = L10n.tr("Localizable", "seeMore", fallback: "See more")
+  /// Jellyfin didn't approve the sign-in. Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.
+  internal static let seerrApprovalFailed = L10n.tr("Localizable", "seerrApprovalFailed", fallback: "Jellyfin didn\'t approve the sign-in. Check that Quick Connect is enabled and that Seerr uses this Jellyfin server.")
+  /// Enter the address of your Seerr server to browse and request movies and shows. Quick Connect must be enabled in Jellyfin.
+  internal static let seerrConnectDescription = L10n.tr("Localizable", "seerrConnectDescription", fallback: "Enter the address of your Seerr server to browse and request movies and shows. Quick Connect must be enabled in Jellyfin.")
+  /// %1$@ will be signed in to Jellyfin as %2$@. Only continue if this is your Seerr server.
+  internal static func seerrConsentMessage(_ p1: Any, _ p2: Any) -> String {
+    return L10n.tr("Localizable", "seerrConsentMessage", String(describing: p1), String(describing: p2), fallback: "%1$@ will be signed in to Jellyfin as %2$@. Only continue if this is your Seerr server.")
+  }
+  /// Connect to this server?
+  internal static let seerrConsentTitle = L10n.tr("Localizable", "seerrConsentTitle", fallback: "Connect to this server?")
+  /// Forget server
+  internal static let seerrForgetServer = L10n.tr("Localizable", "seerrForgetServer", fallback: "Forget server")
+  /// Enter a valid server address.
+  internal static let seerrInvalidAddress = L10n.tr("Localizable", "seerrInvalidAddress", fallback: "Enter a valid server address.")
+  /// You haven't requested anything yet.
+  internal static let seerrNoRequests = L10n.tr("Localizable", "seerrNoRequests", fallback: "You haven\'t requested anything yet.")
+  /// Seerr server address
+  internal static let seerrServerAddress = L10n.tr("Localizable", "seerrServerAddress", fallback: "Seerr server address")
+  /// The Seerr server returned error %d.
+  internal static func seerrServerError(_ p1: Int) -> String {
+    return L10n.tr("Localizable", "seerrServerError", p1, fallback: "The Seerr server returned error %d.")
+  }
+  /// The server at this address didn't answer like Seerr.
+  internal static let seerrUnexpectedReply = L10n.tr("Localizable", "seerrUnexpectedReply", fallback: "The server at this address didn\'t answer like Seerr.")
   /// Select all
   internal static let selectAll = L10n.tr("Localizable", "selectAll", fallback: "Select all")
   /// Select image
@@ -1988,6 +2032,8 @@ internal enum L10n {
   internal static let transfer = L10n.tr("Localizable", "transfer", fallback: "Transfer")
   /// Translator
   internal static let translator = L10n.tr("Localizable", "translator", fallback: "Translator")
+  /// Trending
+  internal static let trending = L10n.tr("Localizable", "trending", fallback: "Trending")
   /// Trickplay
   internal static let trickplay = L10n.tr("Localizable", "trickplay", fallback: "Trickplay")
   /// Trickplays
@@ -2142,6 +2188,8 @@ internal enum L10n {
   internal static let volume = L10n.tr("Localizable", "volume", fallback: "Volume")
   /// Votes
   internal static let votes = L10n.tr("Localizable", "votes", fallback: "Votes")
+  /// Waiting for approval
+  internal static let waitingForApproval = L10n.tr("Localizable", "waitingForApproval", fallback: "Waiting for approval")
   /// Weekday
   internal static let weekday = L10n.tr("Localizable", "weekday", fallback: "Weekday")
   /// Weekend

@@ -107,6 +107,54 @@ struct SeerrResult: Decodable {
     }
 }
 
+struct SeerrUser: Decodable, Hashable {
+    let id: Int
+}
+
+/// One entry in the request list. It carries no name or poster.
+struct SeerrRequestRecord: Decodable, Identifiable, Hashable {
+    struct Media: Decodable, Hashable {
+        let tmdbId: Int
+        let mediaType: SeerrMediaType
+        let status: Int?
+        let jellyfinMediaId: String?
+    }
+
+    let id: Int
+    let status: Int
+    let createdAt: String?
+    let is4k: Bool?
+    let media: Media
+    let seasons: [SeerrSeasonStatus]?
+
+    var state: SeerrState {
+        SeerrState(
+            media: SeerrMediaInfo(
+                status: media.status,
+                jellyfinMediaId: media.jellyfinMediaId,
+                requests: [
+                    SeerrRequestSummary(id: id, status: status, createdAt: createdAt, is4k: false, seasons: seasons),
+                ],
+                seasons: nil
+            )
+        )
+    }
+}
+
+struct SeerrRequestPage: Decodable {
+    private struct PageInfo: Decodable {
+        let results: Int
+    }
+
+    private let pageInfo: PageInfo
+    let results: [SeerrRequestRecord]
+
+    /// How many requests there are in all.
+    var total: Int {
+        pageInfo.results
+    }
+}
+
 struct SeerrResultPage: Decodable {
     let page: Int
     let totalPages: Int

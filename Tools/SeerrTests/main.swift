@@ -118,4 +118,216 @@ complete.seasons = Array(show.seasons.prefix(3))
 expect(SeerrSeasonRules.requestable(complete), [], "nothing left")
 expect(complete.canRequest, false, "no seasons left")
 
+// MARK: addresses
+
+func address(_ input: String) -> String? {
+    SeerrClient.baseURL(from: input)?.absoluteString
+}
+
+expect(address(" seerr.local:5055 "), "http://seerr.local:5055", "scheme is added")
+expect(address("https://example.com/seerr/"), "https://example.com/seerr", "a path prefix is kept")
+expect(address("http://10.0.0.2:5055/api/v1"), "http://10.0.0.2:5055", "the API path is dropped")
+expect(address(""), nil, "empty")
+expect(address("http://"), nil, "no host")
+expect(address("ftp://host"), nil, "not a web address")
+
+// MARK: client
+
+/// A stand-in Seerr. Replies are queued per "METHOD /path"; the last one repeats.
+final class FakeSeerr: @unchecked Sendable {
+    var replies: [String: [(Int, String)]] = [:]
+    var log: [String] = []
+    var bodies: [String: String] = [:]
+    var urls: [String] = []
+    var approvals: [String] = []
+    var rejectsApproval = false
+
+    init() {
+        replies["POST /api/v1/auth/jellyfin/quickconnect/initiate"] = [(200, #"{"code":"123456","secret":"abc"}"#)]
+        replies["POST /api/v1/auth/jellyfin/quickconnect/authenticate"] = [(200, #"{"id":7,"displayName":"me"}"#)]
+    }
+
+    func client() -> SeerrClient {
+        SeerrClient(
+            baseURL: URL(string: "http://seerr.test")!,
+            transport: { request in
+                let url = request.url!
+                let key = "\(request.httpMethod!) \(url.path)"
+                self.log.append(key)
+                self.urls.append(url.absoluteString)
+                self.bodies[key] = request.httpBody.map { String(decoding: $0, as: UTF8.self) }
+
+                var queue = self.replies[key] ?? [(404, #"{"message":"not found"}"#)]
+                let reply = queue.count > 1 ? queue.removeFirst() : queue[0]
+                self.replies[key] = queue
+
+                let response = HTTPURLResponse(url: url, statusCode: reply.0, httpVersion: nil, headerFields: nil)!
+                return (Data(reply.1.utf8), response)
+            },
+            approve: { code in
+                self.log.append("approve \(code)")
+                self.approvals.append(code)
+                if self.rejectsApproval {
+                    throw SeerrError.approvalFailed
+                }
+            }
+        )
+    }
+
+    func count(_ prefix: String) -> Int {
+        log.filter { $0.hasPrefix(prefix) }.count
+    }
+}
+
+func failure(_ work: () async throws -> Void) async -> SeerrError? {
+    do {
+        try await work()
+        return nil
+    } catch {
+        return error as? SeerrError
+    }
+}
+
+let initiate = "POST /api/v1/auth/jellyfin/quickconnect/initiate"
+let authenticate = "POST /api/v1/auth/jellyfin/quickconnect/authenticate"
+let trending = "GET /api/v1/discover/trending"
+let emptyPage = #"{"page":1,"totalPages":1,"results":[]}"#
+let refused = (403, #"{"status":403,"error":"You do not have permission to access this endpoint"}"#)
+
+do {
+    let fake = FakeSeerr()
+    fake.replies[trending] = [(200, emptyPage)]
+    let client = fake.client()
+
+    let user = try await client.signIn()
+    expect(user.id, 7, "signed-in user")
+    expect(fake.log, [initiate, "approve 123456", authenticate], "sign-in order")
+    expect(fake.bodies[authenticate], #"{"secret":"abc"}"#, "secret is returned")
+
+    _ = try await client.page(.trending, 1)
+    _ = try await client.page(.trending, 2)
+    expect(fake.count("approve"), 1, "one sign-in serves later requests")
+}
+
+do {
+    let fake = FakeSeerr()
+    fake.rejectsApproval = true
+    let client = fake.client()
+
+    let error = await failure { _ = try await client.signIn() }
+    expect(error, .approvalFailed, "rejected approval")
+    expect(fake.count(authenticate), 0, "no authenticate after a rejection")
+}
+
+do {
+    // Several requests starting at once share one sign-in
+    let fake = FakeSeerr()
+    fake.replies[trending] = [(200, emptyPage)]
+    let client = fake.client()
+
+    async let first = client.page(.trending, 1)
+    async let second = client.page(.trending, 2)
+    _ = try await (first, second)
+    expect(fake.count("approve"), 1, "one approval")
+}
+
+do {
+    // An expired session signs in again and retries once
+    let fake = FakeSeerr()
+    fake.replies[trending] = [(200, emptyPage), refused, (200, emptyPage)]
+    fake.replies["GET /api/v1/auth/me"] = [refused]
+    let client = fake.client()
+
+    _ = try await client.page(.trending, 1)
+    _ = try await client.page(.trending, 1)
+    expect(fake.count("approve"), 2, "signed in again")
+    expect(fake.count(trending), 3, "retried once")
+}
+
+do {
+    // Still refused after signing in again: give up
+    let fake = FakeSeerr()
+    fake.replies[trending] = [(401, #"{"message":"no"}"#)]
+    fake.replies["GET /api/v1/auth/me"] = [refused]
+    let client = fake.client()
+
+    let error = await failure { _ = try await client.page(.trending, 1) }
+    expect(error, .server(status: 401, message: "no"), "surfaced")
+    expect(fake.count(trending), 2, "no loop")
+    expect(fake.count("approve"), 2, "one extra sign-in")
+}
+
+do {
+    // A refusal with a valid session, such as a quota, is not retried
+    let fake = FakeSeerr()
+    fake.replies["POST /api/v1/request"] = [(403, #"{"message":"Movie Quota exceeded."}"#)]
+    fake.replies["GET /api/v1/auth/me"] = [(200, #"{"id":7}"#)]
+    let client = fake.client()
+
+    let error = await failure { try await client.request(.movie, id: 11) }
+    expect(error, .server(status: 403, message: "Movie Quota exceeded."), "quota message")
+    expect(fake.count("POST /api/v1/request"), 1, "sent once")
+    expect(fake.count("approve"), 1, "no second sign-in")
+}
+
+do {
+    // Seerr answers 202 when it created nothing
+    let fake = FakeSeerr()
+    fake.replies["POST /api/v1/request"] = [(202, #"{"message":"No seasons available to request"}"#)]
+    let client = fake.client()
+
+    let error = await failure { try await client.request(.tv, id: 20, seasons: [3]) }
+    expect(error, .server(status: 202, message: "No seasons available to request"), "202 is a failure")
+}
+
+do {
+    let fake = FakeSeerr()
+    fake.replies["POST /api/v1/request"] = [(201, #"{"id":1}"#)]
+    let client = fake.client()
+
+    try await client.request(.movie, id: 11)
+    expect(fake.bodies["POST /api/v1/request"], #"{"mediaId":11,"mediaType":"movie"}"#, "movie body")
+
+    try await client.request(.tv, id: 20, seasons: [3, 4])
+    expect(fake.bodies["POST /api/v1/request"], #"{"mediaId":20,"mediaType":"tv","seasons":[3,4]}"#, "show body")
+}
+
+do {
+    let fake = FakeSeerr()
+    fake.replies["GET /api/v1/search"] = [(200, emptyPage)]
+    fake.replies["GET /api/v1/request"] = [(200, #"""
+    {"pageInfo":{"pages":1,"results":1},"results":[
+      {"id":3,"status":2,"createdAt":"2026-01-01T00:00:00.000Z","is4k":false,"seasons":[],
+       "media":{"tmdbId":11,"mediaType":"movie","status":5,"jellyfinMediaId":"abc"}}
+    ]}
+    """#)]
+    let client = fake.client()
+
+    _ = try await client.search("mission: impossible & more", page: 1)
+    expect(
+        fake.urls.last,
+        "http://seerr.test/api/v1/search?query=mission%3A%20impossible%20%26%20more&page=1",
+        "query encoding"
+    )
+
+    let list = try await client.myRequests(skip: 20, take: 20)
+    expect(
+        fake.urls.last,
+        "http://seerr.test/api/v1/request?requestedBy=7&take=20&skip=20&sort=added",
+        "always the signed-in user"
+    )
+    expect(list.results.map(\.state), [.available], "request state")
+    expect(list.total, 1, "total")
+}
+
+do {
+    // Some other web page at that address
+    let fake = FakeSeerr()
+    fake.replies[initiate] = [(200, "<html></html>")]
+    let client = fake.client()
+
+    let error = await failure { _ = try await client.signIn() }
+    expect(error, .unexpectedReply, "not Seerr")
+}
+
 print("ok")
