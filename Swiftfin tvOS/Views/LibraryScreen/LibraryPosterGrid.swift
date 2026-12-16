@@ -15,38 +15,74 @@ struct LibraryPosterGrid: View {
     private static let posterSize = CGSize(width: 200, height: 300)
     private static let topID = "libraryPosterGrid-top"
 
-    @State
-    private var viewModel: PagingLibraryViewModel<ItemLibrary>
-
     @TabItemSelected
     private var tabItemSelected
 
     private let columns = Array(repeating: GridItem(.fixed(200), spacing: 40), count: 6)
-    private let showsFilters: Bool
+    let viewModel: PagingLibraryViewModel<ItemLibrary>
+    let showsFilters: Bool
 
-    init(library: ItemLibrary, showsFilters: Bool) {
-        self._viewModel = State(initialValue: PagingLibraryViewModel(library: library))
-        self.showsFilters = showsFilters
+    /// Changes when another row is shown
+    private var rowID: ObjectIdentifier {
+        ObjectIdentifier(viewModel)
     }
 
-    private var gridView: some View {
+    private var posterGrid: some View {
         let elements = viewModel.displayedElements
         let pagingTriggerID = elements.isEmpty ? nil : elements[max(0, elements.count - 13)].id
 
-        return ScrollViewReader { proxy in
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: 66) {
-                    ForEach(elements) { element in
-                        LibraryPoster(item: element, size: Self.posterSize)
-                            .onAppear {
-                                guard element.id == pagingTriggerID else { return }
-                                viewModel.getNextPage()
-                            }
+        return LazyVGrid(columns: columns, spacing: 66) {
+            ForEach(elements) { element in
+                LibraryPoster(item: element, size: Self.posterSize)
+                    .onAppear {
+                        guard element.id == pagingTriggerID else { return }
+                        viewModel.getNextPage()
                     }
-                }
-                .padding(.top, 160)
-                .padding(.bottom, 60)
-                .id(Self.topID)
+            }
+        }
+    }
+
+    /// Gray posters where the real ones will be
+    private var skeletonGrid: some View {
+        LazyVGrid(columns: columns, spacing: 66) {
+            ForEach(0 ..< 18, id: \.self) { _ in
+                // The corner tvOS gives the real posters
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(.complexSecondary)
+                    .frame(width: Self.posterSize.width, height: Self.posterSize.height)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    @ContentBuilder
+    private var content: some View {
+        switch viewModel.state {
+        case .initial, .refreshing:
+            skeletonGrid
+        case .content:
+            if viewModel.displayedElements.isEmpty {
+                ContentUnavailableView(L10n.noItems.localizedCapitalized, systemImage: "rectangle.on.rectangle.slash")
+                    .containerRelativeFrame(.vertical)
+            } else {
+                posterGrid
+            }
+        case .error:
+            viewModel.error.map(ErrorView.init)
+                .containerRelativeFrame(.vertical)
+        }
+    }
+
+    var body: some View {
+        // One scroll view for every row: the system's menu indicator follows it
+        ScrollViewReader { proxy in
+            ScrollView {
+                content
+                    .id(rowID)
+                    .frame(width: 1400)
+                    .padding(.top, 40)
+                    .padding(.bottom, 60)
+                    .id(Self.topID)
             }
             .scrollClipDisabled()
             .scrollIndicators(.hidden)
@@ -57,30 +93,20 @@ struct LibraryPosterGrid: View {
                     }
                 }
             }
-        }
-    }
+            .onChange(of: rowID, initial: true) {
+                proxy.scrollTo(Self.topID, anchor: .top)
 
-    var body: some View {
-        ZStack {
-            switch viewModel.state {
-            case .initial, .refreshing:
-                ProgressView()
-            case .content:
-                if viewModel.displayedElements.isEmpty {
-                    ContentUnavailableView(L10n.noItems.localizedCapitalized, systemImage: "rectangle.on.rectangle.slash")
-                } else {
-                    gridView
+                // A row visited before keeps what it loaded
+                switch viewModel.state {
+                case .initial, .error:
+                    viewModel.refresh()
+                case .content, .refreshing:
+                    break
                 }
-            case .error:
-                viewModel.error.map(ErrorView.init)
             }
         }
         .frame(width: 1400)
-        .frame(maxHeight: .infinity)
         .errorAlert(viewModel.events)
-        .onFirstAppear {
-            viewModel.refresh()
-        }
     }
 }
 

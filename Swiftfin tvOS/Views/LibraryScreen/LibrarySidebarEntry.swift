@@ -66,9 +66,37 @@ enum LibrarySidebarEntry: Hashable, Identifiable {
             "heart"
         case let .library(view):
             view.collectionType == .livetv ? "play.tv" : "folder"
-        case .genre:
-            "theatermasks"
+        case let .genre(name):
+            Self.genreImage(for: name)
         }
+    }
+
+    private static func genreImage(for name: String) -> String {
+        let images: [(keyword: String, image: String)] = [
+            ("action", "burst"),
+            ("adventure", "map"),
+            ("animation", "paintbrush"),
+            ("anime", "paintbrush"),
+            ("comedy", "face.smiling"),
+            ("crime", "magnifyingglass"),
+            ("documentary", "video"),
+            ("drama", "theatermasks"),
+            ("family", "figure.2.and.child.holdinghands"),
+            ("fantasy", "wand.and.stars"),
+            ("horror", "moon.stars"),
+            ("music", "music.note"),
+            ("mystery", "questionmark"),
+            ("romance", "heart"),
+            ("science fiction", "sparkles"),
+            ("sci-fi", "sparkles"),
+            ("thriller", "bolt"),
+            ("war", "shield"),
+            ("western", "sun.dust"),
+        ]
+
+        let lowercased = name.lowercased()
+
+        return images.first { lowercased.contains($0.keyword) }?.image ?? "film.stack"
     }
 
     @MainActor

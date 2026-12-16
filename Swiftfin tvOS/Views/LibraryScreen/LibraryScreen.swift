@@ -17,20 +17,56 @@ struct LibraryScreen: View {
     @State
     private var selection: LibrarySidebarEntry = .movies
 
+    @State
+    private var viewModel = LibraryScreenViewModel()
+
+    @Router
+    private var router
+
+    private func isLiveTV(_ entry: LibrarySidebarEntry) -> Bool {
+        if case let .library(view) = entry {
+            view.collectionType == .livetv
+        } else {
+            false
+        }
+    }
+
     private func row(for entry: LibrarySidebarEntry) -> some View {
         Button {
-            selection = entry
+            if isLiveTV(entry) {
+                router.route(to: .liveTV)
+            } else {
+                selection = entry
+            }
         } label: {
             Label {
                 Text(entry.displayTitle)
                     .lineLimit(1)
             } icon: {
                 Image(systemName: entry.systemImage)
-                    .frame(width: 40)
+                    .font(.caption)
+                    .frame(width: 44, height: 44)
+                    .background(.gray.opacity(0.25), in: Circle())
             }
         }
         .buttonStyle(LibrarySidebarButtonStyle(isSelected: selection == entry))
         .focused($focusedEntry, equals: entry)
+    }
+
+    @ContentBuilder
+    private func section(_ title: String, entries: [LibrarySidebarEntry]) -> some View {
+        if entries.isNotEmpty {
+            Text(title)
+                .font(.caption)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 20)
+                .padding(.top, 24)
+
+            ForEach(entries) { entry in
+                row(for: entry)
+            }
+        }
     }
 
     private var column: some View {
@@ -39,8 +75,13 @@ struct LibraryScreen: View {
                 ForEach(LibrarySidebarEntry.fixed) { entry in
                     row(for: entry)
                 }
+
+                section(L10n.libraries, entries: viewModel.libraries.map(LibrarySidebarEntry.library))
+
+                section(L10n.genres, entries: viewModel.genres.map(LibrarySidebarEntry.genre))
             }
-            .padding(.top, 160)
+            // The top safe area supplies the rest of the 160
+            .padding(.top, 40)
             .padding(.bottom, 60)
         }
         .scrollClipDisabled()
@@ -55,14 +96,28 @@ struct LibraryScreen: View {
                 .frame(width: 320)
                 .focusSection()
 
-            LibraryPosterGrid(library: selection.makeLibrary(), showsFilters: false)
-                .id(selection.id)
+            LibraryPosterGrid(viewModel: viewModel.posters(for: selection), showsFilters: false)
                 .focusSection()
         }
         .padding(.leading, 45)
         .padding(.trailing, 80)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .ignoresSafeArea()
+        // The top stays inside the safe area, where the system draws the menu indicator
+        .ignoresSafeArea(edges: [.horizontal, .bottom])
+        // Like the Apple TV app, highlighting a row shows it. The pause avoids
+        // reloading the grid for every row passed on the way down.
+        .task(id: focusedEntry) {
+            guard let focusedEntry, focusedEntry != selection, !isLiveTV(focusedEntry) else { return }
+
+            try? await Task.sleep(for: .milliseconds(150))
+
+            guard !Task.isCancelled else { return }
+
+            selection = focusedEntry
+        }
+        .task {
+            await viewModel.load()
+        }
     }
 }
 
