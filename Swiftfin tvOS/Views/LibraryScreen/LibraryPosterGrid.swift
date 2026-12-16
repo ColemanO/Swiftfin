@@ -20,7 +20,6 @@ struct LibraryPosterGrid: View {
 
     private let columns = Array(repeating: GridItem(.fixed(200), spacing: 40), count: 6)
     let viewModel: PagingLibraryViewModel<ItemLibrary>
-    let showsFilters: Bool
 
     /// Changes when another row is shown
     private var rowID: ObjectIdentifier {

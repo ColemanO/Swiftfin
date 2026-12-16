@@ -96,7 +96,7 @@ struct LibraryScreen: View {
                 .frame(width: 320)
                 .focusSection()
 
-            LibraryPosterGrid(viewModel: viewModel.posters(for: selection), showsFilters: false)
+            LibraryPosterGrid(viewModel: viewModel.posters(for: selection))
                 .focusSection()
         }
         .padding(.leading, 45)
@@ -104,6 +104,13 @@ struct LibraryScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         // The top stays inside the safe area, where the system draws the menu indicator
         .ignoresSafeArea(edges: [.horizontal, .bottom])
+        // Arriving from the posters, a menu or the sidebar returns to the row being shown.
+        // Without this, wherever focus happens to land would replace it.
+        .onChange(of: focusedEntry) { previous, current in
+            if previous == nil, current != nil, current != selection {
+                focusedEntry = selection
+            }
+        }
         // Like the Apple TV app, highlighting a row shows it. The pause avoids
         // reloading the grid for every row passed on the way down.
         .task(id: focusedEntry) {

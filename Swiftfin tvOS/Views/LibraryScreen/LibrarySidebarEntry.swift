@@ -37,6 +37,15 @@ enum LibrarySidebarEntry: Hashable, Identifiable {
         }
     }
 
+    // Rows are the same row even after the server sends fresher details for a library
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.id == rhs.id
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+    }
+
     var displayTitle: String {
         switch self {
         case .recentlyAdded:
