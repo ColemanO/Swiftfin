@@ -57,6 +57,12 @@ struct PosterImage<Element: Poster>: View {
                     .image { image in
                         element.transform(image: image, displayType: displayType)
                     }
+                #if os(tvOS)
+                    // Plain gray while loading: the fill behind shows through.
+                    .placeholder { _ in
+                        EmptyView()
+                    }
+                #else
                     .placeholder { imageSource in
                         if let blurHash = imageSource.blurHash {
                             Image(
@@ -70,6 +76,7 @@ struct PosterImage<Element: Poster>: View {
                             )
                         }
                     }
+                #endif
                     .failure {
                         SystemImageContentView(
                             systemName: element.systemImage

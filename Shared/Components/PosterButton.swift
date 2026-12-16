@@ -61,7 +61,10 @@ struct PosterButton<Item: Poster>: View {
         .overlay { overlay.posterStyle(displayType) }
         .contentShape(.contextMenuPreview, Rectangle())
         .matchedTransitionSource(id: "item", in: namespace)
+        // tvOS skips the resting shadow to keep grid scrolling light.
+        #if !os(tvOS)
         .subtleShadow()
+        #endif
         .hoverEffect(.highlight)
     }
 

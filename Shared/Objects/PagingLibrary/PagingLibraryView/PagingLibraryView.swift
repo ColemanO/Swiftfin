@@ -104,9 +104,90 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
         #endif
     }
 
+    #if os(tvOS)
+    // LazyVGrid scrolls more smoothly than CollectionVGrid for poster grids on older Apple TVs.
+    private var lazyGridView: some View {
+        GeometryReader { geometry in
+            let elements = viewModel.displayedElements
+            // Resolving the style visits every element, so never do it per cell.
+            let style = libraryStyle
+            let minimumWidth: CGFloat = style.posterDisplayType == .landscape ? 350 : 220
+            let pagingTriggerID = elements.isEmpty ? nil : elements[max(0, elements.count - 13)].id
+
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: viewLayout.itemSpacing) {
+                        if !isTabRoot {
+                            Text(displayTitle ?? viewModel.library.parent.displayTitle)
+                                .font(.largeTitle)
+                                .fontWeight(.bold)
+                                .accessibilityAddTraits(.isHeader)
+                        }
+
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: minimumWidth), spacing: viewLayout.itemSpacing, alignment: .top)],
+                            spacing: viewLayout.itemSpacing
+                        ) {
+                            ForEach(elements) { element in
+                                element.makeBody(libraryStyle: style)
+                                    .if(element.id == elements.first?.id) { view in
+                                        view
+                                            .coordinatedFocus(Focus.firstElement.rawValue)
+                                            .environmentObject(focusCoordinator)
+                                    }
+                                    .onAppear {
+                                        guard element.id == pagingTriggerID else { return }
+
+                                        if viewModel.isSearchActive {
+                                            viewModel.getNextSearchPage()
+                                        } else {
+                                            viewModel.getNextPage()
+                                        }
+                                    }
+                            }
+                        }
+                    }
+                    .padding(contentInsets(for: geometry))
+                    .id(Self.lazyGridTopID)
+                }
+                .onReceive(tabItemSelected) { event in
+                    if event.isRepeat, event.isRoot {
+                        withAnimation {
+                            proxy.scrollTo(Self.lazyGridTopID, anchor: .top)
+                        }
+                    }
+                }
+            }
+            .ignoresSafeArea()
+        }
+    }
+
+    private static var lazyGridTopID: String {
+        "pagingLibrary-lazyGridTop"
+    }
+    #endif
+
     @ContentBuilder
     private var elementsView: some View {
+        #if os(tvOS)
+        if libraryStyle.displayType == .grid {
+            lazyGridView
+                .scrollIndicators(.hidden)
+                .withViewContext(.isThumb)
+        } else {
+            collectionGridView
+        }
+        #else
+        collectionGridView
+        #endif
+    }
+
+    @ContentBuilder
+    private var collectionGridView: some View {
         GeometryReader { geometry in
+            // Resolving the style visits every element, so never do it per cell.
+            let style = libraryStyle
+
             CollectionVGrid(
                 uniqueElements: viewModel.displayedElements,
                 layout: Element.layout(
@@ -116,7 +197,7 @@ struct PagingLibraryView<Library: PagingLibrary>: View where Library.Element: Li
                     viewLayout: viewLayout.resolving(size: geometry.size)
                 )
             ) { element in
-                element.makeBody(libraryStyle: libraryStyle)
+                element.makeBody(libraryStyle: style)
                     #if os(tvOS)
                         .if(element.id == viewModel.displayedElements.first?.id) { view in
                             view
