@@ -216,6 +216,20 @@ extension Defaults.Keys {
                 UserKey("showRecentlyAdded", default: true)
             }
 
+            /// One "Latest ..." row per library. Off on tvOS, where Recently Added already covers it.
+            static var showLatestInLibraries: Key<Bool> {
+                #if os(tvOS)
+                UserKey("showLatestInLibraries", default: false)
+                #else
+                UserKey("showLatestInLibraries", default: true)
+                #endif
+            }
+
+            /// tvOS only: show Next Up episodes in the Continue Watching row instead of a row of their own.
+            static var mergeContinueWatching: Key<Bool> {
+                UserKey("homeMergeContinueWatching", default: true)
+            }
+
             static var resumeNextUp: Key<Bool> {
                 UserKey("homeResumeNextUp", default: false)
             }

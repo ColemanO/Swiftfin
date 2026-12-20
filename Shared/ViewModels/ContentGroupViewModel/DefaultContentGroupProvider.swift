@@ -52,8 +52,10 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
     @ContentGroupBuilder
     private func _makeGroups(userViews: [BaseItemDto]) -> [any ContentGroup] {
         #if os(tvOS)
+        let mergesContinueWatching = Defaults[.Customization.Home.mergeContinueWatching]
+
         let cinematicSelectionContentGroup = CinematicSelectionContentGroup(
-            resumeLibrary: ResumeItemsLibrary(mediaTypes: [.video]),
+            resumeLibrary: ContinueWatchingLibrary(mergesNextUp: mergesContinueWatching),
             recentlyAddedLibrary: RecentlyAddedLibrary()
         )
 
@@ -67,9 +69,18 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
         )
         #endif
 
+        // On tvOS, Next Up is folded into the Continue Watching row above unless the setting is off.
+        #if os(tvOS)
+        if !mergesContinueWatching {
+            PosterGroup(
+                library: NextUpLibrary()
+            )
+        }
+        #else
         PosterGroup(
             library: NextUpLibrary()
         )
+        #endif
 
         if Defaults[.Customization.Home.showRecentlyAdded] {
             #if os(tvOS)
@@ -111,13 +122,15 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             posterSize: .small
         )
 
-        userViews
-            .map(LatestInLibrary.init)
-            .map {
-                PosterGroup(
-                    library: $0,
-                    posterDisplayType: .landscape
-                )
-            }
+        if Defaults[.Customization.Home.showLatestInLibraries] {
+            userViews
+                .map(LatestInLibrary.init)
+                .map {
+                    PosterGroup(
+                        library: $0,
+                        posterDisplayType: .landscape
+                    )
+                }
+        }
     }
 }

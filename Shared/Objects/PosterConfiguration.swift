@@ -13,7 +13,16 @@ struct PosterConfiguration: Hashable, Storable, WithDefaultValue {
     var unplayedStyle: UnplayedIndicatorType = .indicator
     var useSeriesLandscapeBackdrop: Bool = true
     var subtitleField: PosterSubtitleField = .none
-    var isTitlePresented: Bool = true
+    var isTitlePresented: Bool = PosterConfiguration.defaultIsTitlePresented
+
+    /// Apple TV leaves the text off by default, because the artwork carries the title.
+    static let defaultIsTitlePresented: Bool = {
+        #if os(tvOS)
+        false
+        #else
+        true
+        #endif
+    }()
 
     static let `default` = PosterConfiguration()
 }

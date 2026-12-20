@@ -18,15 +18,25 @@ extension CustomizeSettingsView {
         private var showRecentlyAdded
         @Default(.Customization.Home.showRecentlyPlayed)
         private var showRecentlyPlayed
+        @Default(.Customization.Home.showLatestInLibraries)
+        private var showLatestInLibraries
         @Default(.Customization.Home.maxNextUp)
         private var maxNextUp
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
+        #if os(tvOS)
+        @Default(.Customization.Home.mergeContinueWatching)
+        private var mergeContinueWatching
+        #endif
 
         @ContentBuilder
         var body: some View {
             Section(L10n.home) {
+                #if os(tvOS)
+                Toggle(L10n.mergeNextUpIntoContinue, isOn: $mergeContinueWatching)
+                #endif
                 Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
+                Toggle(L10n.latestInEachLibrary, isOn: $showLatestInLibraries)
                 Toggle(L10n.recentlyPlayed, isOn: $showRecentlyPlayed)
                 Toggle(L10n.nextUpRewatch, isOn: $resumeNextUp)
 

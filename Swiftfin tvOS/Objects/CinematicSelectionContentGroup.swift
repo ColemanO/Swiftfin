@@ -19,7 +19,7 @@ struct CinematicSelectionContentGroup: ContentGroup {
     }
 
     init(
-        resumeLibrary: ResumeItemsLibrary,
+        resumeLibrary: ContinueWatchingLibrary,
         recentlyAddedLibrary: RecentlyAddedLibrary
     ) {
         self.viewModel = CinematicSelectionContentGroupViewModel(
@@ -140,7 +140,7 @@ final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
     }
 
     let recentlyAddedGroup: PosterGroup<RecentlyAddedLibrary>
-    let resumeViewModel: PagingLibraryViewModel<ResumeItemsLibrary>
+    let resumeViewModel: PagingLibraryViewModel<ContinueWatchingLibrary>
 
     var background: Background {
         Background(viewModel: self)
@@ -159,7 +159,7 @@ final class CinematicSelectionContentGroupViewModel: ViewModel, WithRefresh {
     }
 
     init(
-        resumeLibrary: ResumeItemsLibrary,
+        resumeLibrary: ContinueWatchingLibrary,
         recentlyAddedLibrary: RecentlyAddedLibrary
     ) {
         self.resumeViewModel = PagingLibraryViewModel(library: resumeLibrary, pageSize: 20)

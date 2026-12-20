@@ -968,6 +968,8 @@ internal enum L10n {
   }
   /// Last seen
   internal static let lastSeen = L10n.tr("Localizable", "lastSeen", fallback: "Last seen")
+  /// Latest in each library
+  internal static let latestInEachLibrary = L10n.tr("Localizable", "latestInEachLibrary", fallback: "Latest in each library")
   /// Latest %@
   internal static func latestWithString(_ p1: Any) -> String {
     return L10n.tr("Localizable", "latestWithString", String(describing: p1), fallback: "Latest %@")
@@ -1112,6 +1114,8 @@ internal enum L10n {
   internal static let menuButtons = L10n.tr("Localizable", "menuButtons", fallback: "Menu buttons")
   /// A menu image originally intended for DVD or Blu-ray style menu navigation screens.
   internal static let menuImageDescription = L10n.tr("Localizable", "menuImageDescription", fallback: "A menu image originally intended for DVD or Blu-ray style menu navigation screens.")
+  /// Merge Next Up into Continue Watching
+  internal static let mergeNextUpIntoContinue = L10n.tr("Localizable", "mergeNextUpIntoContinue", fallback: "Merge Next Up into Continue Watching")
   /// Message
   internal static let message = L10n.tr("Localizable", "message", fallback: "Message")
   /// Message from %@
