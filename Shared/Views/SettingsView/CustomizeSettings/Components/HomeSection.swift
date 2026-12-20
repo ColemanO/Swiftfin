@@ -27,6 +27,8 @@ extension CustomizeSettingsView {
         #if os(tvOS)
         @Default(.Customization.Home.mergeContinueWatching)
         private var mergeContinueWatching
+        @Default(.Customization.useDefaultRowScrolling)
+        private var useDefaultRowScrolling
         #endif
 
         @ContentBuilder
@@ -34,6 +36,7 @@ extension CustomizeSettingsView {
             Section(L10n.home) {
                 #if os(tvOS)
                 Toggle(L10n.mergeNextUpIntoContinue, isOn: $mergeContinueWatching)
+                Toggle(L10n.useDefaultRowScrolling, isOn: $useDefaultRowScrolling)
                 #endif
                 Toggle(L10n.recentlyAdded, isOn: $showRecentlyAdded)
                 Toggle(L10n.latestInEachLibrary, isOn: $showLatestInLibraries)

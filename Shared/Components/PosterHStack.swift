@@ -7,6 +7,7 @@
 //
 
 import CollectionHStack
+import Defaults
 import SwiftUI
 
 struct PosterHStack<
@@ -37,8 +38,58 @@ struct PosterHStack<
         #endif
     }
 
+    #if os(tvOS)
+    @Default(.Customization.useDefaultRowScrolling)
+    private var useDefaultRowScrolling
+
+    private var columns: Int {
+        displayType == .landscape ? 5 : 7
+    }
+
+    /// A plain SwiftUI row, so focus and scrolling behave like the rest of tvOS.
+    @ContentBuilder
+    private var defaultScrollBody: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(alignment: .top, spacing: viewLayout.itemSpacing) {
+                ForEach(Array(elements), id: \.id) { item in
+                    PosterButton(
+                        item: item,
+                        displayType: displayType,
+                        size: size
+                    ) { namespace in
+                        action(item, namespace)
+                    }
+                    .containerRelativeFrame(
+                        .horizontal,
+                        count: columns,
+                        span: 1,
+                        spacing: viewLayout.itemSpacing
+                    )
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+        .contentMargins(.horizontal, viewLayout.edgePadding, for: .scrollContent)
+        .withViewContext(.isThumb)
+    }
+    #endif
+
     @ContentBuilder
     var body: some View {
+        #if os(tvOS)
+        if useDefaultRowScrolling {
+            defaultScrollBody
+        } else {
+            collectionBody
+        }
+        #else
+        collectionBody
+        #endif
+    }
+
+    @ContentBuilder
+    private var collectionBody: some View {
         CollectionHStack(
             uniqueElements: elements,
             layout: layout

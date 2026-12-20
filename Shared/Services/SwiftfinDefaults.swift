@@ -154,6 +154,11 @@ extension Defaults.Keys {
             UserKey("searchPosterType", default: .portrait)
         }
 
+        /// tvOS only: poster rows scroll the way the system does, instead of with CollectionHStack.
+        static var useDefaultRowScrolling: Key<Bool> {
+            UserKey("useDefaultRowScrolling", default: true)
+        }
+
         static var tabBarPlacement: Key<TabBarPlacement> {
             UserKey("tabBarPlacement", default: .sidebar)
         }

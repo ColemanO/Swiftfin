@@ -2122,6 +2122,8 @@ internal enum L10n {
   internal static let use = L10n.tr("Localizable", "use", fallback: "Use")
   /// Use as transcoding profile
   internal static let useAsTranscodingProfile = L10n.tr("Localizable", "useAsTranscodingProfile", fallback: "Use as transcoding profile")
+  /// Use default row scrolling
+  internal static let useDefaultRowScrolling = L10n.tr("Localizable", "useDefaultRowScrolling", fallback: "Use default row scrolling")
   /// User
   internal static let user = L10n.tr("Localizable", "user", fallback: "User")
   /// This user will require device authentication.
