@@ -40,7 +40,7 @@ struct ProgressIndicator: View {
 
     private var backgroundOpacity: Double {
         #if os(tvOS)
-        posterDisplayType == .landscape ? 0.85 : 0.65
+        0.85
         #else
         0.65
         #endif
@@ -112,32 +112,73 @@ struct ProgressIndicator: View {
     }
 
     #if os(tvOS)
-    // Apple TV style: play icon, short white bar and one line of text, all bottom left.
+    private var isStacked: Bool {
+        posterDisplayType != .landscape
+    }
+
+    private var tvBarWidth: CGFloat {
+        isStacked ? 64 : 60
+    }
+
     @ContentBuilder
-    private func tvLandscapeView(showsIndicators: Bool) -> some View {
-        HStack(spacing: 10) {
-            Image(systemName: "play.fill")
-                .font(.caption2)
+    private var tvPlayIcon: some View {
+        Image(systemName: "play.fill")
+            .font(.caption2)
+    }
 
-            Capsule()
-                .fill(.white.opacity(0.35))
-                .frame(width: 60, height: 5)
-                .overlay(alignment: .leading) {
-                    Capsule()
-                        .fill(.white)
-                        .frame(width: 60 * normalizedProgress, height: 5)
+    @ContentBuilder
+    private var tvBar: some View {
+        Capsule()
+            .fill(.white.opacity(0.35))
+            .frame(width: tvBarWidth, height: 5)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(.white)
+                    .frame(width: tvBarWidth * normalizedProgress, height: 5)
+            }
+    }
+
+    @ContentBuilder
+    private var tvText: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+    }
+
+    // Apple TV style: play icon, short white bar and the text, bottom left.
+    // Wide cards keep it on one line; tall and square cards are too narrow, so the text drops below.
+    @ContentBuilder
+    private func tvView(showsIndicators: Bool) -> some View {
+        Group {
+            if isStacked {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 10) {
+                        tvPlayIcon
+                        tvBar
+
+                        Spacer(minLength: 0)
+
+                        if showsIndicators {
+                            indicatorTrack
+                        }
+                    }
+
+                    tvText
                 }
+            } else {
+                HStack(spacing: 10) {
+                    tvPlayIcon
+                    tvBar
+                    tvText
 
-            Text(title)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                    Spacer(minLength: 0)
 
-            Spacer(minLength: 0)
-
-            if showsIndicators {
-                indicatorTrack
+                    if showsIndicators {
+                        indicatorTrack
+                    }
+                }
             }
         }
         .foregroundStyle(.white)
@@ -164,15 +205,15 @@ struct ProgressIndicator: View {
     @ContentBuilder
     var body: some View {
         Group {
+            #if os(tvOS)
+            tvView(showsIndicators: !indicators.isEmpty)
+            #else
             if posterDisplayType == .landscape {
-                #if os(tvOS)
-                tvLandscapeView(showsIndicators: !indicators.isEmpty)
-                #else
                 landscapeView(showsIndicators: !indicators.isEmpty)
-                #endif
             } else {
                 compactView(showsIndicators: !indicators.isEmpty)
             }
+            #endif
         }
         .background {
             LinearGradient(

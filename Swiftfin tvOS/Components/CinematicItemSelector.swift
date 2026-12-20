@@ -14,6 +14,9 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
     @Environment(\.frameForParentView)
     private var frameForParentView
 
+    @Environment(\.posterConfiguration)
+    private var posterConfiguration
+
     @FocusState
     private var isSectionFocused
 
@@ -37,6 +40,15 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
         self.topContent = topContent
     }
 
+    // The cards sit lower, and the backdrop fade follows them, when there is no label underneath.
+    private var showsLabels: Bool {
+        posterConfiguration.isTitlePresented
+    }
+
+    private var labelShift: CGFloat {
+        showsLabels ? 0 : 0.02
+    }
+
     private var parentFrame: CGRect {
         frameForParentView[.scrollView, default: .zero].frame
     }
@@ -57,9 +69,9 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
 
     @ContentBuilder
     var body: some View {
-        CinematicContentGroupContainer(reservedHeight: 106) {
+        CinematicContentGroupContainer(reservedHeight: showsLabels ? 106 : 130) {
             // Extra room so the focused (enlarged) card never covers the logo.
-            VStack(alignment: .leading, spacing: 36) {
+            VStack(alignment: .leading, spacing: 48) {
                 if let selectedItem {
                     topContent(selectedItem)
                         .id(selectedItem.hashValue)
@@ -75,7 +87,7 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
                     action(item)
                 }
                 .withViewContext(.reportsFocusedPoster)
-                .frame(height: 254)
+                .frame(height: showsLabels ? 254 : 205)
             }
         }
         .background(alignment: .top) {
@@ -98,16 +110,16 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
             .overlay {
                 Color.black
                     .mask(gradient: .linear) {
-                        (location: 0.43, opacity: 0)
-                        (location: 0.52, opacity: 0.4)
-                        (location: 0.76, opacity: 1)
+                        (location: 0.43 + labelShift, opacity: 0)
+                        (location: 0.52 + labelShift, opacity: 0.4)
+                        (location: 0.76 + labelShift, opacity: 1)
                     }
             }
             .frame(height: parentFrame.height)
             .mask(gradient: .linear) {
-                (location: 0.60, opacity: 1)
-                (location: 0.70, opacity: 0.55)
-                (location: 0.77, opacity: 0)
+                (location: 0.60 + labelShift, opacity: 1)
+                (location: 0.70 + labelShift, opacity: 0.55)
+                (location: 0.77 + labelShift, opacity: 0)
             }
         }
         .onChange(of: focusedPoster) {

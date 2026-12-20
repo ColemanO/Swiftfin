@@ -151,8 +151,14 @@ extension BaseItemDto: Poster {
                 }
             } else if type == .episode {
                 // A portrait episode card uses its season/series poster when available.
+                #if os(tvOS)
+                // The series poster carries the show's title; season posters often do not.
+                imageSource(.primary, itemID: seriesID, tag: seriesPrimaryImageTag, environment: environment)
+                imageSource(.primary, itemID: parentPrimaryImageItemID, tag: parentPrimaryImageTag, environment: environment)
+                #else
                 imageSource(.primary, itemID: parentPrimaryImageItemID, tag: parentPrimaryImageTag, environment: environment)
                 imageSource(.primary, itemID: seriesID, tag: seriesPrimaryImageTag, environment: environment)
+                #endif
             }
 
             imageSource(.primary, itemID: id, environment: environment)

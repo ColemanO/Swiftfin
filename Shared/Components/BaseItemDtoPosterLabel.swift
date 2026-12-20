@@ -29,19 +29,26 @@ struct BaseItemDtoPosterLabel: View {
         }
     }
 
-    private var episodeLocator: String? {
-        guard item.type == .episode else { return nil }
-
-        // On tvOS, landscape cards with progress show this inside the card instead.
+    /// With titles off on tvOS the season and episode are drawn inside the card instead.
+    private var movesLocatorIntoCard: Bool {
         #if os(tvOS)
-        if posterDisplayType == .landscape,
-           posterConfiguration.indicators.contains(.progress),
-           item.progressLabel != nil,
-           item.seasonEpisodeLabel != nil
-        {
-            return nil
-        }
+        item.type == .episode && !isTitlePresented
+        #else
+        false
         #endif
+    }
+
+    /// With titles off on tvOS and nothing else to say, the label takes no room at all.
+    private var isLabelHidden: Bool {
+        #if os(tvOS)
+        !isTitlePresented && !hasSubtitle
+        #else
+        false
+        #endif
+    }
+
+    private var episodeLocator: String? {
+        guard item.type == .episode, !movesLocatorIntoCard else { return nil }
 
         return item.seasonEpisodeLabel ?? item.episodeLocator
     }
@@ -119,6 +126,15 @@ struct BaseItemDtoPosterLabel: View {
 
     @ContentBuilder
     var body: some View {
+        if isLabelHidden {
+            EmptyView()
+        } else {
+            label
+        }
+    }
+
+    @ContentBuilder
+    private var label: some View {
         AlternateLayoutView(alignment: .topLeading) {
             VStack(spacing: 2) {
                 Text(String.space)

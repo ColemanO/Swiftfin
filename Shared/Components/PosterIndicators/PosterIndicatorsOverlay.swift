@@ -51,15 +51,23 @@ struct PosterIndicatorsOverlay: View {
             item.progressLabel != nil
     }
 
-    /// On tvOS an episode's season and episode number sit in the card with the time left.
+    /// With titles off on tvOS, an episode's season and episode number sit in the card.
+    private var locatorInCard: String? {
+        #if os(tvOS)
+        guard item.type == .episode, !posterConfiguration.isTitlePresented else { return nil }
+
+        return item.seasonEpisodeLabel ?? item.episodeLocator
+        #else
+        nil
+        #endif
+    }
+
     private var progressTitle: String {
         let remaining = item.progressLabel ?? ""
 
-        #if os(tvOS)
-        if item.type == .episode, let locator = item.seasonEpisodeLabel {
-            return "\(locator) · \(remaining)"
+        if let locatorInCard {
+            return "\(locatorInCard) · \(remaining)"
         }
-        #endif
 
         return remaining
     }
@@ -103,6 +111,27 @@ struct PosterIndicatorsOverlay: View {
     }
 
     @ContentBuilder
+    private func locatorBadge(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
+            .padding(.top, 36)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                LinearGradient(
+                    colors: [.clear, .black.opacity(0.85)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .colorScheme(.dark)
+    }
+
+    @ContentBuilder
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
@@ -119,6 +148,10 @@ struct PosterIndicatorsOverlay: View {
                         bottomIndicators
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+
+                    if let locatorInCard {
+                        locatorBadge(locatorInCard)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
