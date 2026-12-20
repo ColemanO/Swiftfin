@@ -51,6 +51,19 @@ struct PosterIndicatorsOverlay: View {
             item.progressLabel != nil
     }
 
+    /// On tvOS an episode's season and episode number sit in the card with the time left.
+    private var progressTitle: String {
+        let remaining = item.progressLabel ?? ""
+
+        #if os(tvOS)
+        if item.type == .episode, let locator = item.seasonEpisodeLabel {
+            return "\(locator) · \(remaining)"
+        }
+        #endif
+
+        return remaining
+    }
+
     private var showsFavoriteIndicator: Bool {
         indicators.contains(.favorited) && item.userData?.isFavorite == true
     }
@@ -112,7 +125,7 @@ struct PosterIndicatorsOverlay: View {
 
             if showsProgressIndicator {
                 ProgressIndicator(
-                    title: item.progressLabel ?? "",
+                    title: progressTitle,
                     progress: item.progressPercentage ?? 0,
                     posterDisplayType: posterDisplayType
                 ) {

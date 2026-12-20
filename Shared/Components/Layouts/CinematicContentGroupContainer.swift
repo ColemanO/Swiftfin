@@ -14,15 +14,18 @@ struct CinematicContentGroupContainer<Content: View>: View {
     private var frameForParentView
 
     private let content: Content
+    private let reservedHeight: CGFloat
 
-    init(@ContentBuilder content: () -> Content) {
+    /// - Parameter reservedHeight: Height left under the container so the next group peeks in.
+    init(reservedHeight: CGFloat = 75, @ContentBuilder content: () -> Content) {
+        self.reservedHeight = reservedHeight
         self.content = content()
     }
 
     private var resolvedHeight: CGFloat {
         let parentHeight = frameForParentView[.scrollView, default: .zero].frame.height
 
-        return max(parentHeight - 75, 0)
+        return max(parentHeight - reservedHeight, 0)
     }
 
     @ContentBuilder

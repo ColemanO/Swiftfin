@@ -42,7 +42,12 @@ final class ContentGroupViewModel<Provider: ContentGroupProvider>: ViewModel {
     @ObservationIgnored
     private var needsGroupRebuild = true
 
+    private static var leadingGroupCount: Int { 3 }
+
     private let refreshSource = UUID()
+
+    @ObservationIgnored
+    private var deferredRefresh: Task<Void, Never>?
 
     private var candidateGroups: [any ContentGroup] = []
     var provider: Provider
@@ -134,12 +139,27 @@ final class ContentGroupViewModel<Provider: ContentGroupProvider>: ViewModel {
     }
 
     private func fullRefresh() async throws {
+        deferredRefresh?.cancel()
+        deferredRefresh = nil
+
         let newGroups = try await provider.makeGroups(environment: provider.environment)
         try Task.checkCancellation()
 
-        await refreshViewModels(in: newGroups, inBackground: false)
+        // On the first load only the top rows are waited for; the rest fill in as their
+        // data arrives. Later rebuilds wait for everything so visible rows don't blink out.
+        let leadingCount = candidateGroups.isEmpty ? Self.leadingGroupCount : newGroups.count
+        let leadingGroups = Array(newGroups.prefix(leadingCount))
+        let trailingGroups = Array(newGroups.dropFirst(leadingCount))
+
+        await refreshViewModels(in: leadingGroups, inBackground: false)
         try Task.checkCancellation()
 
         candidateGroups = newGroups
+
+        if trailingGroups.isNotEmpty {
+            deferredRefresh = Task { [weak self] in
+                await self?.refreshViewModels(in: trailingGroups, inBackground: false)
+            }
+        }
     }
 }

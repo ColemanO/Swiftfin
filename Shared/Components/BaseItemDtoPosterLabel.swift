@@ -32,6 +32,17 @@ struct BaseItemDtoPosterLabel: View {
     private var episodeLocator: String? {
         guard item.type == .episode else { return nil }
 
+        // On tvOS, landscape cards with progress show this inside the card instead.
+        #if os(tvOS)
+        if posterDisplayType == .landscape,
+           posterConfiguration.indicators.contains(.progress),
+           item.progressLabel != nil,
+           item.seasonEpisodeLabel != nil
+        {
+            return nil
+        }
+        #endif
+
         return item.seasonEpisodeLabel ?? item.episodeLocator
     }
 

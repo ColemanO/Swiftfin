@@ -38,6 +38,14 @@ struct ProgressIndicator: View {
         viewLayout.value(standard: 6, large: 10)
     }
 
+    private var backgroundOpacity: Double {
+        #if os(tvOS)
+        posterDisplayType == .landscape ? 0.85 : 0.65
+        #else
+        0.65
+        #endif
+    }
+
     private var normalizedProgress: Double {
         progress.isFinite ? clamp(progress, min: 0, max: 1) : 0
     }
@@ -103,6 +111,43 @@ struct ProgressIndicator: View {
         }
     }
 
+    #if os(tvOS)
+    // Apple TV style: play icon, short white bar and one line of text, all bottom left.
+    @ContentBuilder
+    private func tvLandscapeView(showsIndicators: Bool) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "play.fill")
+                .font(.caption2)
+
+            Capsule()
+                .fill(.white.opacity(0.35))
+                .frame(width: 60, height: 5)
+                .overlay(alignment: .leading) {
+                    Capsule()
+                        .fill(.white)
+                        .frame(width: 60 * normalizedProgress, height: 5)
+                }
+
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+
+            Spacer(minLength: 0)
+
+            if showsIndicators {
+                indicatorTrack
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, inset)
+        .padding(.bottom, inset)
+        .padding(.top, inset * 4)
+        .accessibilityElement(children: .combine)
+    }
+    #endif
+
     @ContentBuilder
     private func compactView(showsIndicators: Bool) -> some View {
         VStack(alignment: .trailing, spacing: inset) {
@@ -120,14 +165,18 @@ struct ProgressIndicator: View {
     var body: some View {
         Group {
             if posterDisplayType == .landscape {
+                #if os(tvOS)
+                tvLandscapeView(showsIndicators: !indicators.isEmpty)
+                #else
                 landscapeView(showsIndicators: !indicators.isEmpty)
+                #endif
             } else {
                 compactView(showsIndicators: !indicators.isEmpty)
             }
         }
         .background {
             LinearGradient(
-                colors: [.clear, .black.opacity(0.65)],
+                colors: [.clear, .black.opacity(backgroundOpacity)],
                 startPoint: .top,
                 endPoint: .bottom
             )

@@ -10,6 +10,16 @@ import SwiftUI
 
 extension Font {
 
+    /// Title above a row of posters. Change it here to resize every row title that uses it.
+    static var sectionTitle: Font {
+        #if os(tvOS)
+        // Matches the Apple TV app's row titles (about 31 pt semibold).
+        .callout.weight(.semibold)
+        #else
+        .title2.weight(.semibold)
+        #endif
+    }
+
     var uiFont: UIFont? {
         switch self {
         #if os(iOS)

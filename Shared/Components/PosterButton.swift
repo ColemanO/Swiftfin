@@ -103,7 +103,9 @@ struct PosterButton<Item: Poster>: View {
         .buttonStyle(.borderless)
         .buttonBorderShape(.roundedRectangle)
         #if os(tvOS)
-        .focusedValue(\.focusedPoster, AnyPoster(item))
+        .if(viewContext.contains(.reportsFocusedPoster)) { view in
+            view.focusedValue(\.focusedPoster, AnyPoster(item))
+        }
         .trackingSize($posterSize)
         .posterContextMenu(for: item) {
             contextMenuPreview(width: posterSize.width)

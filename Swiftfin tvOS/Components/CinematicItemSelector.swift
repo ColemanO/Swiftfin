@@ -57,8 +57,9 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
 
     @ContentBuilder
     var body: some View {
-        CinematicContentGroupContainer {
-            VStack(alignment: .leading, spacing: 10) {
+        CinematicContentGroupContainer(reservedHeight: 106) {
+            // Extra room so the focused (enlarged) card never covers the logo.
+            VStack(alignment: .leading, spacing: 36) {
                 if let selectedItem {
                     topContent(selectedItem)
                         .id(selectedItem.hashValue)
@@ -69,11 +70,12 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
                 PosterHStack(
                     elements: items,
                     displayType: .landscape,
-                    size: .medium
+                    size: .custom(width: 400)
                 ) { item, _ in
                     action(item)
                 }
-                .frame(height: 400)
+                .withViewContext(.reportsFocusedPoster)
+                .frame(height: 254)
             }
         }
         .background(alignment: .top) {
@@ -81,7 +83,13 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
                 item: resolvedSelectedPoster,
                 debounce: 0.5
             ) { item in
-                ImageView(item?.imageSources(for: .landscape, environment: .init(viewContext: .isBackdrop)) ?? [])
+                // Without a size limit the server sends the original, often 4K, backdrop.
+                ImageView(
+                    item?.imageSources(
+                        for: .landscape,
+                        environment: .init(maxWidth: 1920, quality: 80, viewContext: .isBackdrop)
+                    ) ?? []
+                )
                     .failure {
                         EmptyView()
                     }
@@ -90,16 +98,16 @@ struct CinematicItemSelector<Item: Poster, TopContent: View>: View {
             .overlay {
                 Color.black
                     .mask(gradient: .linear) {
-                        (location: 0.5, opacity: 0)
-                        (location: 0.6, opacity: 0.4)
-                        (location: 1, opacity: 1)
+                        (location: 0.43, opacity: 0)
+                        (location: 0.52, opacity: 0.4)
+                        (location: 0.76, opacity: 1)
                     }
             }
             .frame(height: parentFrame.height)
             .mask(gradient: .linear) {
-                (location: 0.82, opacity: 1)
-                (location: 0.94, opacity: 0.55)
-                (location: 1, opacity: 0)
+                (location: 0.60, opacity: 1)
+                (location: 0.70, opacity: 0.55)
+                (location: 0.77, opacity: 0)
             }
         }
         .onChange(of: focusedPoster) {

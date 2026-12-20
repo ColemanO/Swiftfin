@@ -68,6 +68,15 @@ where Library.Element: LibraryElement, Library.Element: Poster {
     let group: PosterGroup<Library>
     let viewModel: PagingLibraryViewModel<Library>
 
+    // On Apple TV the headers are plain labels, so the remote only lands on posters.
+    private var isHeaderButtonEnabled: Bool {
+        #if os(tvOS)
+        false
+        #else
+        group.environment.isHeaderButtonEnabled
+        #endif
+    }
+
     private func routeToLibrary() {
         router.route(to: .library(library: viewModel.library, displayTitle: group.displayTitle))
     }
@@ -75,14 +84,13 @@ where Library.Element: LibraryElement, Library.Element: Poster {
     @ContentBuilder
     private var headerTitle: some View {
         Text(group.displayTitle)
-            .font(.title2)
-            .fontWeight(.semibold)
+            .font(.sectionTitle)
             .lineLimit(1)
     }
 
     @ContentBuilder
     private var header: some View {
-        if group.environment.isHeaderButtonEnabled {
+        if isHeaderButtonEnabled {
             Button(action: routeToLibrary) {
                 HStack(spacing: 3) {
                     headerTitle
@@ -97,13 +105,17 @@ where Library.Element: LibraryElement, Library.Element: Poster {
             .if(viewLayout.isLarge) { $0.buttonStyle(HeaderButtonStyle()) }
         } else {
             headerTitle
+                #if os(tvOS)
+                .foregroundStyle(.secondary)
+                #else
                 .foregroundStyle(.primary)
+                #endif
         }
     }
 
     @ContentBuilder
     private var sectionHeader: some View {
-        if group.environment.isHeaderButtonEnabled {
+        if isHeaderButtonEnabled {
             header
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .focusSection()

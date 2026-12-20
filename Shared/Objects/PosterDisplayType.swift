@@ -36,8 +36,8 @@ enum PosterDisplayType: String, CaseIterable, Displayable, Storable, SystemImage
 
             case .small:
                 if presentation == .large {
-                    // Portrait posters draw about 250 wide on tvOS.
-                    displayType == .landscape ? 500 : 280
+                    // Posters draw about 250 (portrait) or 330 (landscape) wide on tvOS.
+                    displayType == .landscape ? 400 : 280
                 } else {
                     displayType == .landscape ? 300 : 200
                 }

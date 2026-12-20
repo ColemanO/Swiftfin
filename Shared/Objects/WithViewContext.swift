@@ -26,6 +26,9 @@ struct ViewContext {
         case isInResume
         case isBackdrop
         case isTabRoot
+        /// Posters inside publish themselves as the focused poster. Only the
+        /// cinematic hero reads it, so everything else leaves it off.
+        case reportsFocusedPoster
     }
 }
 
