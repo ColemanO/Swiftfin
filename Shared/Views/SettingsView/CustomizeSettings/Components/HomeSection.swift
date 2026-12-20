@@ -8,6 +8,9 @@
 
 import Defaults
 import Engine
+#if os(tvOS)
+import FactoryKit
+#endif
 import SwiftUI
 
 extension CustomizeSettingsView {
@@ -25,6 +28,18 @@ extension CustomizeSettingsView {
         @Default(.Customization.Home.resumeNextUp)
         private var resumeNextUp
         #if os(tvOS)
+        @Default(.Customization.Home.showSeerr)
+        private var showSeerr
+        @Default(.Customization.Home.showSeerrTrending)
+        private var showSeerrTrending
+        @Default(.Customization.Home.showSeerrPopularMovies)
+        private var showSeerrPopularMovies
+        @Default(.Customization.Home.showSeerrPopularShows)
+        private var showSeerrPopularShows
+        @Default(.Customization.Home.showSeerrUpcoming)
+        private var showSeerrUpcoming
+        @Default(.Customization.Home.hideAvailableSeerr)
+        private var hideAvailableSeerr
         @Default(.Customization.Home.mergeContinueWatching)
         private var mergeContinueWatching
         @Default(.Customization.useDefaultRowScrolling)
@@ -77,6 +92,23 @@ extension CustomizeSettingsView {
                     }
                 }
             }
+
+            #if os(tvOS)
+            // Only offered once a Seerr server is connected for this user
+            if Container.shared.seerrService().client != nil {
+                Section("Seerr") {
+                    Toggle(L10n.seerrShowDiscovery, isOn: $showSeerr)
+
+                    if showSeerr {
+                        Toggle(L10n.trending, isOn: $showSeerrTrending)
+                        Toggle(L10n.popularMovies, isOn: $showSeerrPopularMovies)
+                        Toggle(L10n.popularShows, isOn: $showSeerrPopularShows)
+                        Toggle(L10n.upcoming, isOn: $showSeerrUpcoming)
+                        Toggle(L10n.seerrHideAvailable, isOn: $hideAvailableSeerr)
+                    }
+                }
+            }
+            #endif
         }
     }
 }

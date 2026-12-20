@@ -1386,6 +1386,10 @@ internal enum L10n {
   internal static let plugins = L10n.tr("Localizable", "plugins", fallback: "Plugins")
   /// Jellyfin has a collection of optional plugins that can be installed to provide additional features.
   internal static let pluginsDescription = L10n.tr("Localizable", "pluginsDescription", fallback: "Jellyfin has a collection of optional plugins that can be installed to provide additional features.")
+  /// Popular Movies
+  internal static let popularMovies = L10n.tr("Localizable", "popularMovies", fallback: "Popular Movies")
+  /// Popular Shows
+  internal static let popularShows = L10n.tr("Localizable", "popularShows", fallback: "Popular Shows")
   /// Portrait
   internal static let portrait = L10n.tr("Localizable", "portrait", fallback: "Portrait")
   /// Community rating: %1$@ out of 10 - Spoken community rating on a scale of ten.
@@ -1740,6 +1744,8 @@ internal enum L10n {
   internal static let seerrConsentTitle = L10n.tr("Localizable", "seerrConsentTitle", fallback: "Connect to this server?")
   /// Forget server
   internal static let seerrForgetServer = L10n.tr("Localizable", "seerrForgetServer", fallback: "Forget server")
+  /// Hide titles you already have
+  internal static let seerrHideAvailable = L10n.tr("Localizable", "seerrHideAvailable", fallback: "Hide titles you already have")
   /// Enter a valid server address.
   internal static let seerrInvalidAddress = L10n.tr("Localizable", "seerrInvalidAddress", fallback: "Enter a valid server address.")
   /// You haven't requested anything yet.
@@ -1750,6 +1756,8 @@ internal enum L10n {
   internal static func seerrServerError(_ p1: Int) -> String {
     return L10n.tr("Localizable", "seerrServerError", p1, fallback: "The Seerr server returned error %d.")
   }
+  /// Show Seerr discovery
+  internal static let seerrShowDiscovery = L10n.tr("Localizable", "seerrShowDiscovery", fallback: "Show Seerr discovery")
   /// The server at this address didn't answer like Seerr.
   internal static let seerrUnexpectedReply = L10n.tr("Localizable", "seerrUnexpectedReply", fallback: "The server at this address didn\'t answer like Seerr.")
   /// Select all
@@ -2110,6 +2118,8 @@ internal enum L10n {
   internal static let unreleased = L10n.tr("Localizable", "unreleased", fallback: "Unreleased")
   /// You have unsaved changes. Are you sure you want to discard them?
   internal static let unsavedChangesMessage = L10n.tr("Localizable", "unsavedChangesMessage", fallback: "You have unsaved changes. Are you sure you want to discard them?")
+  /// Upcoming
+  internal static let upcoming = L10n.tr("Localizable", "upcoming", fallback: "Upcoming")
   /// Upload file
   internal static let uploadFile = L10n.tr("Localizable", "uploadFile", fallback: "Upload file")
   /// Upload photo

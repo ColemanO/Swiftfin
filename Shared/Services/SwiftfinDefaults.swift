@@ -221,6 +221,32 @@ extension Defaults.Keys {
                 UserKey("showRecentlyAdded", default: true)
             }
 
+            /// tvOS only: Seerr rows on Home. They need a connected Seerr server.
+            static var showSeerr: Key<Bool> {
+                UserKey("homeShowSeerr", default: true)
+            }
+
+            static var showSeerrTrending: Key<Bool> {
+                UserKey("homeSeerrTrending", default: true)
+            }
+
+            static var showSeerrPopularMovies: Key<Bool> {
+                UserKey("homeSeerrPopularMovies", default: true)
+            }
+
+            static var showSeerrPopularShows: Key<Bool> {
+                UserKey("homeSeerrPopularShows", default: true)
+            }
+
+            static var showSeerrUpcoming: Key<Bool> {
+                UserKey("homeSeerrUpcoming", default: true)
+            }
+
+            /// Leaves out titles that are already in the library, so the rows are for finding new things.
+            static var hideAvailableSeerr: Key<Bool> {
+                UserKey("homeSeerrHideAvailable", default: true)
+            }
+
             /// One "Latest ..." row per library. Off on tvOS, where Recently Added already covers it.
             static var showLatestInLibraries: Key<Bool> {
                 #if os(tvOS)

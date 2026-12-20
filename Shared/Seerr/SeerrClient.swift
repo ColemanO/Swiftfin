@@ -21,12 +21,16 @@ enum SeerrList: Hashable {
     case trending
     case movies
     case shows
+    case upcomingMovies
+    case upcomingShows
 
     var path: String {
         switch self {
         case .trending: "discover/trending"
         case .movies: "discover/movies"
         case .shows: "discover/tv"
+        case .upcomingMovies: "discover/movies/upcoming"
+        case .upcomingShows: "discover/tv/upcoming"
         }
     }
 }

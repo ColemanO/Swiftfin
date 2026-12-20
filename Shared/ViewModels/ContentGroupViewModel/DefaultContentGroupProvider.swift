@@ -115,6 +115,10 @@ struct DefaultContentGroupProvider: ContentGroupProvider {
             )
         }
 
+        #if os(tvOS)
+        SeerrHomeGroups.make()
+        #endif
+
         PosterGroup(
             id: "programs-recommended",
             library: RecommendedProgramsLibrary(),

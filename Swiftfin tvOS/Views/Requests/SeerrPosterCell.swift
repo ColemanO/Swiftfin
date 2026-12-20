@@ -14,12 +14,15 @@ struct SeerrPosterCell: View {
     static let size = CGSize(width: 200, height: 300)
 
     let title: SeerrTitle
+    /// Nil lets the poster fill the width it is given, keeping the 2:3 shape.
+    var size: CGSize? = SeerrPosterCell.size
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             SeerrPosterImage(title: title)
-                .frame(width: Self.size.width, height: Self.size.height)
+                .aspectRatio(2 / 3, contentMode: .fit)
+                .frame(width: size?.width, height: size?.height)
                 .overlay(alignment: .topTrailing) {
                     if let systemImage = title.state.systemImage {
                         Image(systemName: systemImage)

@@ -6,6 +6,7 @@
 // Copyright (c) 2026 Jellyfin & Jellyfin Contributors
 //
 
+import FactoryKit
 import SwiftUI
 
 private enum RequestsEntry: CaseIterable, Identifiable {
@@ -53,7 +54,7 @@ struct RequestsScreen: View {
     private var selection: RequestsEntry = .trending
 
     @State
-    private var viewModel = RequestsViewModel()
+    private var viewModel = Container.shared.requestsViewModel()
 
     private var column: some View {
         ScrollView {

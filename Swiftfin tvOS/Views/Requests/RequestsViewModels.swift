@@ -10,6 +10,16 @@ import FactoryKit
 import Foundation
 import Observation
 
+extension Container {
+
+    /// One for the whole app, so a request made from Home shows up in the Requests tab too.
+    @MainActor
+    var requestsViewModel: Factory<RequestsViewModel> {
+        self { @MainActor in RequestsViewModel() }
+            .singleton
+    }
+}
+
 /// What the Requests tab holds on to while the app runs.
 @MainActor
 @Observable
@@ -150,32 +160,49 @@ final class SeerrTitleListModel {
 
     /// Runs on its own task so that moving to another row doesn't cancel it.
     func loadMore() {
-        guard !isLoading, pager.nextPage != nil else { return }
+        Task { await loadPage() }
+    }
+
+    /// Loads pages until at least `count` titles pass `isShown`, or there is nothing more or
+    /// three pages have been tried. Used by Home, where some titles are hidden.
+    func load(atLeast count: Int, where isShown: (SeerrTitle) -> Bool) async {
+        var attempts = 0
+
+        while pager.titles.filter(isShown).count < count, pager.nextPage != nil, attempts < 3 {
+            guard await loadPage() else { return }
+            attempts += 1
+        }
+    }
+
+    /// Returns false when another load is already running or the load failed.
+    @discardableResult
+    private func loadPage() async -> Bool {
+        guard !isLoading, pager.nextPage != nil else { return false }
 
         isLoading = true
         error = nil
+        defer { isLoading = false }
 
-        Task {
-            defer { isLoading = false }
+        let before = pager.titles.count
+        var attempts = 0
 
-            let before = pager.titles.count
-            var attempts = 0
+        do {
+            // A page can be all people, so go on until something shows up
+            repeat {
+                guard let page = pager.nextPage else { return true }
 
-            do {
-                // A page can be all people, so go on until something shows up
-                repeat {
-                    guard let page = pager.nextPage else { return }
-
-                    let reply = try await fetch(page)
-                    pager.append(reply, for: page)
-                    attempts += 1
-                } while pager.titles.count == before && attempts < 3
-            } catch is CancellationError {
-                return
-            } catch {
-                self.error = error
-            }
+                let reply = try await fetch(page)
+                pager.append(reply, for: page)
+                attempts += 1
+            } while pager.titles.count == before && attempts < 3
+        } catch is CancellationError {
+            return false
+        } catch {
+            self.error = error
+            return false
         }
+
+        return true
     }
 
     func update(_ title: SeerrTitle) {
