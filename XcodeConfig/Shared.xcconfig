@@ -10,3 +10,5 @@ DEVELOPMENT_TEAM =
 PRODUCT_BUNDLE_IDENTIFIER = org.jellyfin.swiftfin
 
 #include? "DevelopmentTeam.xcconfig"
+// Written by scripts/testflight-upload.sh for this fork's bundle ID
+#include? "CI.xcconfig"

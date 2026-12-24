@@ -111,3 +111,4 @@ XcodeConfig/DevelopmentTeam.xcconfig
 # Local planning notes, kept out of the repo
 docs/plans/
 docs/superpowers/
+XcodeConfig/CI.xcconfig
